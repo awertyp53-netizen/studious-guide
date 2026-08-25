@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Discord Clone - 100% Рабочий</title>
+    <title>Discord Clone - Улучшенная версия</title>
     
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -26,219 +26,1389 @@
             --red: #f23f43;
             --yellow: #f0b232;
             --border: #26272c;
+            --shadow: rgba(0,0,0,0.4);
+            --radius: 8px;
+            --transition: 0.2s ease;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        body { background: var(--bg-primary); color: var(--text-primary); height: 100vh; overflow: hidden; }
-
-        /* --- ЭКРАН ВХОДА --- */
-        #authScreen {
-            position: fixed; inset: 0; background: var(--bg-primary);
-            display: flex; justify-content: center; align-items: center; z-index: 999;
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
         }
-        .auth-card {
-            background: var(--bg-secondary); padding: 40px; border-radius: 12px; width: 400px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
-        }
-        .auth-card h2 { text-align: center; margin-bottom: 20px; }
-        .input-group { margin-bottom: 15px; }
-        .input-group label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; text-transform: uppercase; }
-        .input-group input {
-            width: 100%; padding: 12px; background: var(--bg-primary); border: 1px solid var(--border);
-            border-radius: 6px; color: var(--text-primary); font-size: 14px; outline: none;
-        }
-        .input-group input:focus { border-color: var(--accent); }
-        .auth-btn {
-            width: 100%; padding: 14px; background: var(--accent); color: white; border: none;
-            border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s;
-        }
-        .auth-btn:hover { background: var(--accent-hover); }
-        #authError { color: var(--red); text-align: center; margin-bottom: 10px; font-size: 14px; display: none; }
-        .switch-text { text-align: center; margin-top: 15px; font-size: 14px; color: var(--text-secondary); }
-        .switch-text a { color: var(--accent); cursor: pointer; text-decoration: none; }
 
-        /* --- ОСНОВНОЙ ИНТЕРФЕЙС --- */
-        #mainApp { display: none; height: 100vh; flex-direction: column; }
-        
-        .top-bar {
-            height: 48px; background: var(--bg-secondary); display: flex; align-items: center;
-            padding: 0 16px; border-bottom: 1px solid var(--border);
+        body { 
+            background: var(--bg-primary); 
+            color: var(--text-primary); 
+            height: 100vh; 
+            overflow: hidden; 
         }
-        .top-bar-left { display: flex; align-items: center; gap: 10px; }
-        .top-bar-left svg { width: 24px; height: 24px; fill: var(--accent); }
-        .top-bar-left span { font-weight: bold; font-size: 18px; }
-        .top-bar-right { margin-left: auto; display: flex; align-items: center; gap: 15px; }
-        .icon-btn { background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; }
-        .icon-btn:hover { color: white; }
-        .user-info { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 5px 10px; border-radius: 6px; }
-        .user-info:hover { background: var(--bg-hover); }
-        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: bold; }
 
-        .app-container { display: flex; height: calc(100vh - 48px); }
-
-        /* Сайдбар серверов */
-        .server-sidebar { width: 72px; background: var(--bg-primary); display: flex; flex-direction: column; align-items: center; padding-top: 12px; gap: 8px; }
-        .server-icon {
-            width: 48px; height: 48px; border-radius: 50%; background: var(--bg-secondary);
-            display: flex; align-items: center; justify-content: center; cursor: pointer;
-            font-weight: bold; font-size: 18px; transition: 0.2s; position: relative;
-        }
-        .server-icon:hover, .server-icon.active { border-radius: 16px; background: var(--accent); color: white; }
-        .server-icon::before { content: ''; position: absolute; left: -8px; height: 0; width: 4px; background: white; border-radius: 0 4px 4px 0; transition: 0.2s; }
-        .server-icon.active::before { height: 40px; }
-        .add-btn { background: var(--bg-secondary); color: var(--green); font-size: 24px; cursor: pointer; }
-        .add-btn:hover { background: var(--green); color: white; border-radius: 16px; }
-
-        /* Сайдбар каналов */
-        .channel-sidebar { width: 240px; background: var(--bg-secondary); display: flex; flex-direction: column; }
-        .channel-header { padding: 15px; font-weight: bold; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-        .channel-list { padding: 10px; flex-grow: 1; overflow-y: auto; }
-        .category { font-size: 12px; text-transform: uppercase; color: var(--text-secondary); font-weight: bold; margin: 15px 0 5px 0; cursor: pointer; }
-        .channel { padding: 8px 10px; border-radius: 5px; margin-bottom: 2px; cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--text-secondary); transition: 0.2s; }
-        .channel:hover { background: var(--bg-hover); color: white; }
-        .channel.active { background: var(--bg-active); color: white; }
-        .channel-icon { font-size: 16px; width: 20px; text-align: center; }
-
-        /* Область чата */
-        .chat-area { flex: 1; background: var(--bg-tertiary); display: flex; flex-direction: column; }
-        .chat-header { height: 48px; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 16px; font-weight: bold; }
-        .chat-header-title { display: flex; align-items: center; gap: 8px; }
-        .chat-header-actions { margin-left: auto; display: flex; gap: 15px; }
-        .messages-container { flex-grow: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 2px; }
-        .message { display: flex; padding: 8px 16px; margin: 2px 0; gap: 15px; border-radius: 8px; position: relative; transition: 0.2s; }
-        .message:hover { background: rgba(0,0,0,0.05); }
-        .message-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; object-fit: cover; }
-        .message-content { flex: 1; }
-        .message-header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
-        .message-author { font-weight: bold; }
-        .message-time { font-size: 11px; color: var(--text-secondary); }
-        .message-text { line-height: 1.4; }
-        .message-actions { position: absolute; right: 10px; top: 0; display: flex; gap: 5px; background: var(--bg-secondary); border-radius: 8px; padding: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.3); opacity: 0; transition: 0.2s; z-index: 10; }
-        .message:hover .message-actions { opacity: 1; }
-        .message-action { cursor: pointer; padding: 5px; border-radius: 4px; color: var(--text-secondary); }
-        .message-action:hover { background: var(--bg-hover); color: white; }
-
-        /* Поле ввода */
-        .input-area { padding: 0 16px 24px 16px; background: var(--bg-tertiary); }
-        .input-wrapper { background: var(--bg-input); border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 10px; border: 1px solid transparent; }
-        .input-wrapper:focus-within { border-color: var(--accent); }
-        .input-field { flex: 1; background: transparent; border: none; outline: none; color: var(--text-primary); font-size: 15px; resize: none; max-height: 100px; }
-        .input-emoji { background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; }
-
-        /* --- ПАНЕЛЬ УЧАСТНИКОВ --- */
-        .members-panel {
-            width: 240px; background: var(--bg-secondary); border-left: 1px solid var(--border);
-            display: flex; flex-direction: column; overflow-y: auto;
-        }
-        .members-header { padding: 15px; font-weight: bold; color: var(--text-secondary); border-bottom: 1px solid var(--border); }
-        .member-group { margin: 10px 0; }
-        .member-group-title { padding: 0 15px; font-size: 12px; font-weight: bold; color: var(--text-secondary); margin-bottom: 5px; }
-        .member {
-            padding: 8px 15px; display: flex; align-items: center; gap: 10px;
-            cursor: pointer; transition: 0.2s;
-        }
-        .member:hover { background: var(--bg-hover); }
-        .member-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center; font-weight: bold; }
-        .member-username { font-size: 14px; font-weight: 500; }
-        .member-role { font-size: 11px; color: var(--text-secondary); }
-        .role-badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; margin-left: 4px; }
-        .role-admin { background: var(--red); color: white; }
-        .role-moderator { background: var(--yellow); color: black; }
-
-        /* --- БОКОВАЯ ПАНЕЛЬ НАСТРОЕК --- */
-        #settingsPanel {
-            position: fixed; top: 48px; right: -350px; width: 350px; height: calc(100vh - 48px);
-            background: var(--bg-secondary); border-left: 1px solid var(--border); z-index: 200;
-            transition: right 0.3s ease; box-shadow: -5px 0 20px rgba(0,0,0,0.2); display: flex; flex-direction: column;
-        }
-        #settingsPanel.open { right: 0; }
-        .settings-header { padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-        .settings-tabs { display: flex; padding: 10px; border-bottom: 1px solid var(--border); gap: 10px; }
-        .settings-tab { padding: 8px 15px; border-radius: 6px; cursor: pointer; background: var(--bg-hover); font-size: 14px; }
-        .settings-tab.active { background: var(--accent); color: white; }
-        .settings-content { padding: 20px; overflow-y: auto; flex-grow: 1; }
-        .setting-row { margin-bottom: 20px; }
-        .setting-row label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; }
-        .setting-row input[type="text"] { width: 100%; padding: 10px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary); }
-        .save-btn { width: 100%; padding: 12px; background: var(--accent); border: none; border-radius: 6px; color: white; font-weight: bold; cursor: pointer; }
-        .save-btn:hover { background: var(--accent-hover); }
-        
-        /* Отображение роли в профиле */
-        .role-display {
-            display: flex; align-items: center; gap: 10px;
-            background: var(--bg-primary); padding: 12px; border-radius: 8px; margin-bottom: 20px;
-        }
-        .role-display-info { flex: 1; }
-        .role-display-name { font-weight: bold; font-size: 16px; }
-        .role-display-badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
-        .role-admin { background: var(--red); color: white; }
-        .role-moderator { background: var(--yellow); color: black; }
-        .role-user { background: var(--text-secondary); color: white; }
-
-        /* --- МОДАЛЬНЫЕ ОКНА --- */
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 999; }
-        .modal-overlay.show { display: flex; }
-        .modal { background: var(--bg-secondary); border-radius: 12px; padding: 30px; width: 500px; max-width: 90%; max-height: 90vh; overflow-y: auto; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .modal-header h2 { font-size: 18px; }
-        .modal-close { cursor: pointer; color: var(--text-secondary); font-size: 24px; }
-        .modal-close:hover { color: white; }
-        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-        .modal-btn { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        .modal-btn-primary { background: var(--accent); color: white; }
-        .modal-btn-primary:hover { background: var(--accent-hover); }
-        .modal-btn-secondary { background: var(--bg-hover); color: var(--text-primary); }
-        .modal-btn-secondary:hover { background: var(--bg-active); }
-        .modal-btn-danger { background: var(--red); color: white; }
-
-        /* --- КОНТЕКСТНОЕ МЕНЮ --- */
-        .context-menu {
-            position: fixed; background: var(--bg-secondary); border: 1px solid var(--border);
-            border-radius: 8px; padding: 5px; min-width: 200px; z-index: 1000;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3); display: none;
-        }
-        .context-menu.show { display: block; }
-        .context-menu-item { padding: 8px 12px; border-radius: 5px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px; font-size: 14px; }
-        .context-menu-item:hover { background: var(--bg-hover); }
-        .context-menu-item.danger { color: var(--red); }
-        .context-menu-item.danger:hover { background: var(--red); color: white; }
-        .context-menu-divider { height: 1px; background: var(--border); margin: 5px 0; }
-
-        /* --- ТЕХПОДДЕРЖКА --- */
-        #supportBtn {
-            position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px;
-            border-radius: 50%; background: var(--accent); color: white; font-size: 24px;
-            display: flex; align-items: center; justify-content: center; cursor: pointer;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.4); z-index: 1000; transition: 0.2s;
-        }
-        #supportBtn:hover { transform: scale(1.1); background: var(--accent-hover); }
-        
-        #supportChat {
-            position: fixed; bottom: 90px; right: 20px; width: 380px; height: 500px;
-            background: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border);
-            box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 999; display: none; flex-direction: column;
-            overflow: hidden; animation: slideUp 0.3s ease;
-        }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        
-        .support-header { padding: 15px; background: var(--accent); color: white; display: flex; align-items: center; gap: 10px; }
-        .support-close { margin-left: auto; cursor: pointer; font-size: 20px; }
-        .support-messages { flex-grow: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .support-input-area { padding: 10px; border-top: 1px solid var(--border); }
-        .support-input { width: 100%; padding: 10px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary); }
-
-        /* --- СКРОЛЛБАР --- */
-        ::-webkit-scrollbar { width: 8px; }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: var(--bg-hover); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { 
+            background: var(--bg-hover); 
+            border-radius: 3px; 
+        }
+        ::-webkit-scrollbar-thumb:hover { background: var(--bg-active); }
+
+        /* ==================== AUTH ==================== */
+        #authScreen {
+            position: fixed; inset: 0;
+            background: var(--bg-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .auth-card {
+            background: var(--bg-secondary);
+            padding: 40px;
+            border-radius: 12px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 10px 40px var(--shadow);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-card h2 {
+            text-align: center;
+            margin-bottom: 24px;
+            font-size: 24px;
+        }
+
+        .auth-card .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 15px;
+            outline: none;
+            transition: border-color var(--transition);
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background var(--transition);
+        }
+
+        .auth-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .auth-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #authError {
+            color: var(--red);
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: none;
+            padding: 8px;
+            background: rgba(242, 63, 67, 0.1);
+            border-radius: 6px;
+        }
+
+        .switch-text {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .switch-text a {
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .switch-text a:hover {
+            text-decoration: underline;
+        }
+
+        /* ==================== MAIN APP ==================== */
+        #mainApp {
+            display: none;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            height: 48px;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-bar-left svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--accent);
+        }
+
+        .top-bar-left span {
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .top-bar-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-box {
+            background: var(--bg-input);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            width: 200px;
+            outline: none;
+            transition: width var(--transition);
+        }
+
+        .search-box:focus {
+            width: 300px;
+            border: 1px solid var(--accent);
+        }
+
+        .top-bar-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: background var(--transition), color var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .icon-btn .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--red);
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 6px;
+            transition: background var(--transition);
+        }
+
+        .user-info:hover {
+            background: var(--bg-hover);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .user-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid var(--bg-secondary);
+            margin-left: -12px;
+            margin-top: 16px;
+        }
+
+        .user-status.online { background: var(--green); }
+        .user-status.idle { background: var(--yellow); }
+        .user-status.dnd { background: var(--red); }
+
+        /* App Container */
+        .app-container {
+            display: flex;
+            height: calc(100vh - 48px);
+        }
+
+        /* Server Sidebar */
+        .server-sidebar {
+            width: 72px;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 12px;
+            gap: 8px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .server-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 18px;
+            transition: all var(--transition);
+            position: relative;
+            color: var(--text-secondary);
+        }
+
+        .server-icon:hover {
+            border-radius: 16px;
+            background: var(--accent);
+            color: white;
+        }
+
+        .server-icon.active {
+            border-radius: 16px;
+            background: var(--accent);
+            color: white;
+        }
+
+        .server-icon::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            height: 0;
+            width: 4px;
+            background: white;
+            border-radius: 0 4px 4px 0;
+            transition: height var(--transition);
+        }
+
+        .server-icon.active::before {
+            height: 40px;
+        }
+
+        .server-icon .server-badge {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            background: var(--green);
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .add-btn {
+            background: var(--bg-secondary);
+            color: var(--green);
+            font-size: 28px;
+            cursor: pointer;
+            border: 2px dashed var(--green);
+        }
+
+        .add-btn:hover {
+            background: var(--green);
+            color: white;
+            border-radius: 16px;
+            border-color: var(--green);
+        }
+
+        /* Channel Sidebar */
+        .channel-sidebar {
+            width: 240px;
+            background: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .channel-header {
+            padding: 15px 16px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background var(--transition);
+            min-height: 48px;
+        }
+
+        .channel-header:hover {
+            background: var(--bg-hover);
+        }
+
+        .channel-header .server-name {
+            font-size: 16px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .channel-list {
+            padding: 8px 8px 8px 12px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .category {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 700;
+            margin: 16px 0 6px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .category:hover {
+            color: var(--text-primary);
+        }
+
+        .category .cat-actions {
+            margin-left: auto;
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+
+        .category:hover .cat-actions {
+            opacity: 1;
+        }
+
+        .channel {
+            padding: 6px 10px;
+            border-radius: 5px;
+            margin-bottom: 1px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            transition: all var(--transition);
+            font-size: 14px;
+        }
+
+        .channel:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .channel.active {
+            background: var(--bg-active);
+            color: white;
+        }
+
+        .channel-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .channel .channel-actions {
+            margin-left: auto;
+            opacity: 0;
+            transition: opacity var(--transition);
+            display: flex;
+            gap: 4px;
+        }
+
+        .channel:hover .channel-actions {
+            opacity: 1;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            background: var(--bg-tertiary);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .chat-header {
+            height: 48px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            font-weight: 600;
+            flex-shrink: 0;
+            gap: 12px;
+        }
+
+        .chat-header-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .chat-header-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .typing-indicator {
+            font-size: 13px;
+            color: var(--text-secondary);
+            padding: 4px 16px;
+            height: 24px;
+            font-style: italic;
+        }
+
+        .messages-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 16px 16px 8px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .message {
+            display: flex;
+            padding: 6px 16px;
+            margin: 2px 0;
+            gap: 14px;
+            border-radius: 8px;
+            position: relative;
+            transition: background var(--transition);
+        }
+
+        .message:hover {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            color: white;
+        }
+
+        .message-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+
+        .message-author {
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .message-author:hover {
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .message-text {
+            line-height: 1.5;
+            word-wrap: break-word;
+            font-size: 15px;
+        }
+
+        .message-text .emoji {
+            font-size: 20px;
+        }
+
+        .message-actions {
+            position: absolute;
+            right: 10px;
+            top: -12px;
+            display: flex;
+            gap: 4px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            padding: 4px 6px;
+            box-shadow: 0 2px 10px var(--shadow);
+            opacity: 0;
+            transition: opacity var(--transition), transform var(--transition);
+            transform: translateY(-4px);
+            z-index: 10;
+        }
+
+        .message:hover .message-actions {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .message-action {
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        .message-action:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .message-action.danger:hover {
+            background: var(--red);
+            color: white;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 0 16px 24px 16px;
+            background: var(--bg-tertiary);
+            flex-shrink: 0;
+        }
+
+        .input-wrapper {
+            background: var(--bg-input);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            border: 2px solid transparent;
+            transition: border-color var(--transition);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent);
+        }
+
+        .input-field {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            resize: none;
+            max-height: 100px;
+            min-height: 24px;
+            line-height: 1.5;
+        }
+
+        .input-field::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .input-emoji {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 22px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: background var(--transition);
+        }
+
+        .input-emoji:hover {
+            background: var(--bg-hover);
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        /* Members Panel */
+        .members-panel {
+            width: 240px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .members-panel.collapsed {
+            display: none;
+        }
+
+        .members-header {
+            padding: 15px 16px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .member-group {
+            margin: 8px 0;
+        }
+
+        .member-group-title {
+            padding: 0 16px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .member {
+            padding: 6px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: background var(--transition);
+            border-radius: 4px;
+            margin: 0 4px;
+        }
+
+        .member:hover {
+            background: var(--bg-hover);
+        }
+
+        .member-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .member-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .member-username {
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .member-role {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        .role-badge.admin { background: var(--red); color: white; }
+        .role-badge.moderator { background: var(--yellow); color: black; }
+        .role-badge.user { background: var(--text-secondary); color: white; }
+
+        /* Settings Panel */
+        #settingsPanel {
+            position: fixed;
+            top: 48px;
+            right: -380px;
+            width: 380px;
+            height: calc(100vh - 48px);
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border);
+            z-index: 200;
+            transition: right 0.3s ease;
+            box-shadow: -5px 0 20px var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        #settingsPanel.open {
+            right: 0;
+        }
+
+        .settings-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .settings-header h2 {
+            font-size: 20px;
+        }
+
+        .settings-tabs {
+            display: flex;
+            padding: 8px 16px;
+            border-bottom: 1px solid var(--border);
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .settings-tab {
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all var(--transition);
+            color: var(--text-secondary);
+        }
+
+        .settings-tab:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .settings-tab.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .settings-content {
+            padding: 24px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .setting-row {
+            margin-bottom: 20px;
+        }
+
+        .setting-row label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .setting-row input[type="text"],
+        .setting-row textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: border-color var(--transition);
+        }
+
+        .setting-row input[type="text"]:focus,
+        .setting-row textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .setting-row textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .toggle {
+            width: 44px;
+            height: 24px;
+            background: var(--bg-primary);
+            border-radius: 12px;
+            cursor: pointer;
+            position: relative;
+            transition: background var(--transition);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform var(--transition);
+        }
+
+        .toggle.on {
+            background: var(--accent);
+        }
+
+        .toggle.on::after {
+            transform: translateX(20px);
+        }
+
+        .save-btn {
+            padding: 10px 20px;
+            background: var(--accent);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background var(--transition);
+            font-size: 14px;
+        }
+
+        .save-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .role-display {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--bg-primary);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        .role-display-icon {
+            font-size: 32px;
+        }
+
+        .role-display-info {
+            flex: 1;
+        }
+
+        .role-display-name {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .role-display-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .role-display-badge.admin { background: var(--red); color: white; }
+        .role-display-badge.moderator { background: var(--yellow); color: black; }
+        .role-display-badge.user { background: var(--text-secondary); color: white; }
+
+        /* ==================== MODALS ==================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 30px;
+            width: 500px;
+            max-width: 92%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+        }
+
+        .modal-close {
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 24px;
+            transition: color var(--transition);
+        }
+
+        .modal-close:hover {
+            color: white;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background var(--transition);
+            font-size: 14px;
+        }
+
+        .modal-btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .modal-btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .modal-btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .modal-btn-secondary:hover {
+            background: var(--bg-active);
+        }
+
+        .modal-btn-danger {
+            background: var(--red);
+            color: white;
+        }
+
+        .modal-btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        /* Role items in modal */
+        .role-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: var(--bg-primary);
+            border-radius: 6px;
+            margin-bottom: 6px;
+            transition: background var(--transition);
+        }
+
+        .role-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .role-item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .role-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .role-permissions {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .perm-tag {
+            display: inline-block;
+            padding: 1px 8px;
+            background: var(--bg-active);
+            border-radius: 4px;
+            font-size: 11px;
+            margin: 1px 2px;
+        }
+
+        /* ==================== CONTEXT MENU ==================== */
+        .context-menu {
+            position: fixed;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px;
+            min-width: 200px;
+            z-index: 1000;
+            box-shadow: 0 10px 40px var(--shadow);
+            display: none;
+            animation: fadeIn 0.15s ease;
+        }
+
+        .context-menu.show {
+            display: block;
+        }
+
+        .context-menu-item {
+            padding: 8px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .context-menu-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .context-menu-item.danger {
+            color: var(--red);
+        }
+
+        .context-menu-item.danger:hover {
+            background: var(--red);
+            color: white;
+        }
+
+        .context-menu-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 0;
+        }
+
+        /* ==================== SUPPORT CHAT ==================== */
+        #supportBtn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px var(--shadow);
+            z-index: 1000;
+            transition: all var(--transition);
+            border: none;
+        }
+
+        #supportBtn:hover {
+            transform: scale(1.1);
+            background: var(--accent-hover);
+        }
+
+        #supportChat {
+            position: fixed;
+            bottom: 90px;
+            right: 24px;
+            width: 380px;
+            height: 480px;
+            max-height: 70vh;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px var(--shadow);
+            z-index: 999;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .support-header {
+            padding: 14px 18px;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .support-header .support-title {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .support-header .support-status {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .support-close {
+            margin-left: auto;
+            cursor: pointer;
+            font-size: 20px;
+            transition: opacity var(--transition);
+        }
+
+        .support-close:hover {
+            opacity: 0.7;
+        }
+
+        .support-messages {
+            flex-grow: 1;
+            padding: 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .support-msg {
+            padding: 10px 14px;
+            border-radius: 8px;
+            max-width: 85%;
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+
+        .support-msg.user {
+            align-self: flex-end;
+            background: var(--accent);
+            color: white;
+        }
+
+        .support-msg.support {
+            align-self: flex-start;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .support-msg .msg-time {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+
+        .support-input-area {
+            padding: 12px 14px;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .support-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: border-color var(--transition);
+        }
+
+        .support-input:focus {
+            border-color: var(--accent);
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .server-sidebar {
+                width: 56px;
+            }
+
+            .server-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 14px;
+            }
+
+            .channel-sidebar {
+                width: 180px;
+            }
+
+            .members-panel {
+                width: 180px;
+            }
+
+            #settingsPanel {
+                width: 300px;
+                right: -320px;
+            }
+
+            #supportChat {
+                width: 320px;
+                right: 16px;
+                bottom: 80px;
+            }
+
+            .top-bar-center .search-box {
+                width: 120px;
+            }
+
+            .top-bar-center .search-box:focus {
+                width: 160px;
+            }
+
+            .auth-card {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .channel-sidebar {
+                width: 140px;
+            }
+
+            .members-panel {
+                display: none;
+            }
+
+            #settingsPanel {
+                width: 100%;
+                right: -100%;
+            }
+
+            #supportChat {
+                width: 92%;
+                right: 4%;
+                bottom: 76px;
+            }
+
+            .top-bar-center .search-box {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
-    <!-- ЭКРАН ВХОДА -->
+    <!-- ==================== AUTH SCREEN ==================== -->
     <div id="authScreen">
         <div class="auth-card">
             <div id="loginForm">
-                <h2>Вход</h2>
+                <h2>Добро пожаловать!</h2>
+                <p class="subtitle">Войдите в свой аккаунт</p>
                 <div id="authError"></div>
                 <div class="input-group">
                     <label>Email</label>
@@ -248,11 +1418,12 @@
                     <label>Пароль</label>
                     <input type="password" id="loginPassword" placeholder="••••••••">
                 </div>
-                <button class="auth-btn" onclick="login()">Войти</button>
+                <button class="auth-btn" onclick="login()" id="loginBtn">Войти</button>
                 <p class="switch-text">Нет аккаунта? <a onclick="switchToRegister()">Зарегистрироваться</a></p>
             </div>
             <div id="registerForm" style="display: none;">
-                <h2>Регистрация</h2>
+                <h2>Создать аккаунт</h2>
+                <p class="subtitle">Присоединяйтесь к сообществу</p>
                 <div class="input-group">
                     <label>Имя пользователя</label>
                     <input type="text" id="registerUsername" placeholder="Ваш ник">
@@ -265,62 +1436,82 @@
                     <label>Пароль</label>
                     <input type="password" id="registerPassword" placeholder="Минимум 6 символов">
                 </div>
-                <button class="auth-btn" onclick="register()">Создать аккаунт</button>
+                <button class="auth-btn" onclick="register()" id="registerBtn">Создать аккаунт</button>
                 <p class="switch-text">Уже есть аккаунт? <a onclick="switchToLogin()">Войти</a></p>
             </div>
         </div>
     </div>
 
-    <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+    <!-- ==================== MAIN APP ==================== -->
     <div id="mainApp">
+        <!-- Top Bar -->
         <div class="top-bar">
             <div class="top-bar-left">
                 <svg viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/></svg>
                 <span>Discord</span>
+            </div>
+            <div class="top-bar-center">
+                <input class="search-box" id="searchBox" placeholder="Поиск..." oninput="searchMessages(this.value)">
             </div>
             <div class="top-bar-right">
                 <button class="icon-btn" onclick="openRolesModal()" title="Роли и права">🛡️</button>
                 <button class="icon-btn" onclick="toggleSettings()" title="Настройки">⚙️</button>
                 <button class="icon-btn" onclick="logout()" title="Выйти">🚪</button>
                 <div class="user-info" onclick="openProfile()">
-                    <div class="user-avatar" id="topAvatar">U</div>
+                    <div style="position: relative;">
+                        <div class="user-avatar" id="topAvatar">U</div>
+                        <div class="user-status online" id="userStatus"></div>
+                    </div>
                     <span id="topUsername">User</span>
                 </div>
             </div>
         </div>
 
         <div class="app-container">
+            <!-- Server Sidebar -->
             <div class="server-sidebar" id="serverSidebar">
                 <div class="server-icon active" onclick="selectServer(null)" title="Личные сообщения">💬</div>
                 <div class="add-btn" onclick="openCreateServerModal()" title="Создать сервер">+</div>
             </div>
 
+            <!-- Channel Sidebar -->
             <div class="channel-sidebar">
                 <div class="channel-header" id="channelHeader">
-                    <span id="currentServerName">Личные сообщения</span>
+                    <span class="server-name" id="currentServerName">Личные сообщения</span>
                     <span>⌄</span>
                 </div>
                 <div class="channel-list" id="channelList">
-                    <div class="category">Информация</div>
+                    <div class="category">
+                        Информация
+                        <span class="cat-actions">+</span>
+                    </div>
                     <div class="channel active" onclick="selectChannel('general')">
-                        <span class="channel-icon">#</span> общий
+                        <span class="channel-icon">#</span>
+                        <span>общий</span>
                     </div>
                 </div>
-                <div style="padding: 10px; border-top: 1px solid var(--border);">
-                    <button class="save-btn" onclick="openRolesModal()" style="font-size: 13px;">🛡️ Управление ролями</button>
+                <div style="padding: 10px 12px; border-top: 1px solid var(--border);">
+                    <button class="save-btn" onclick="openRolesModal()" style="font-size: 13px; width: 100%;">
+                        🛡️ Управление ролями
+                    </button>
                 </div>
             </div>
 
+            <!-- Chat Area -->
             <div class="chat-area">
                 <div class="chat-header">
                     <div class="chat-header-title">
-                        <span>#</span> <span id="currentChannelName">общий</span>
+                        <span>#</span>
+                        <span id="currentChannelName">общий</span>
                     </div>
                     <div class="chat-header-actions">
                         <button class="icon-btn" id="addChannelBtn" onclick="addChannel()" title="Добавить канал">➕</button>
-                        <button class="icon-btn" onclick="toggleMembersPanel()" title="Показать участников">👥</button>
+                        <button class="icon-btn" onclick="toggleMembersPanel()" title="Участники">👥</button>
+                        <button class="icon-btn" onclick="togglePins()" title="Закрепленные">📌</button>
                     </div>
                 </div>
+
+                <div class="typing-indicator" id="typingIndicator"></div>
 
                 <div class="messages-container" id="messageContainer">
                     <!-- Сообщения -->
@@ -328,15 +1519,19 @@
 
                 <div class="input-area">
                     <div class="input-wrapper">
-                        <input class="input-field" id="messageInput" placeholder="Сообщение в #общий" onkeypress="sendMessageOnEnter(event)">
-                        <button class="input-emoji" onclick="toggleEmojiPicker()">😊</button>
+                        <input class="input-field" id="messageInput" placeholder="Сообщение в #общий" 
+                               onkeypress="sendMessageOnEnter(event)" oninput="onTyping()">
+                        <div class="input-actions">
+                            <button class="input-emoji" onclick="toggleEmojiPicker()">😊</button>
+                            <button class="input-emoji" onclick="sendMessage()" title="Отправить">➤</button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- ПАНЕЛЬ УЧАСТНИКОВ -->
+            <!-- Members Panel -->
             <div class="members-panel" id="membersPanel">
-                <div class="members-header">Участники - <span id="memberCount">0</span></div>
+                <div class="members-header">Участники — <span id="memberCount">0</span></div>
                 <div id="membersList">
                     <!-- Список участников -->
                 </div>
@@ -344,7 +1539,7 @@
         </div>
     </div>
 
-    <!-- БОКОВАЯ ПАНЕЛЬ НАСТРОЕК -->
+    <!-- ==================== SETTINGS PANEL ==================== -->
     <div id="settingsPanel">
         <div class="settings-header">
             <h2>Настройки</h2>
@@ -353,44 +1548,56 @@
         <div class="settings-tabs">
             <div class="settings-tab active" onclick="switchSettingsTab(this, 'profile')">Профиль</div>
             <div class="settings-tab" onclick="switchSettingsTab(this, 'appearance')">Внешний вид</div>
+            <div class="settings-tab" onclick="switchSettingsTab(this, 'privacy')">Приватность</div>
         </div>
-        
         <div class="settings-content">
             <div id="tab-profile">
-                <!-- ОТОБРАЖЕНИЕ РОЛИ -->
                 <div class="role-display">
-                    <div style="font-size: 32px;">👑</div>
+                    <div class="role-display-icon">👑</div>
                     <div class="role-display-info">
                         <div class="role-display-name">Ваша роль</div>
                         <span class="role-display-badge" id="myRoleBadge">ADMIN</span>
                     </div>
                 </div>
-                
                 <div class="setting-row">
                     <label>Имя пользователя</label>
-                    <input type="text" id="settingsUsername">
+                    <input type="text" id="settingsUsername" placeholder="Ваше имя">
                 </div>
                 <div class="setting-row">
                     <label>О себе</label>
-                    <input type="text" id="settingsBio">
+                    <textarea id="settingsBio" placeholder="Расскажите о себе..."></textarea>
                 </div>
                 <button class="save-btn" onclick="saveProfile()">Сохранить</button>
             </div>
-            
             <div id="tab-appearance" style="display: none;">
                 <div class="setting-row">
                     <label>Тёмная тема</label>
                     <div class="toggle on" onclick="this.classList.toggle('on')"></div>
                 </div>
                 <div class="setting-row">
+                    <label>Компактный режим</label>
+                    <div class="toggle" onclick="this.classList.toggle('on')"></div>
+                </div>
+                <div class="setting-row">
                     <label>Уведомления</label>
+                    <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                </div>
+            </div>
+            <div id="tab-privacy" style="display: none;">
+                <div class="setting-row">
+                    <label>Показывать статус</label>
+                    <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                </div>
+                <div class="setting-row">
+                    <label>Разрешить голосовые сообщения</label>
                     <div class="toggle on" onclick="this.classList.toggle('on')"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО СОЗДАНИЯ СЕРВЕРА -->
+    <!-- ==================== MODALS ==================== -->
+    <!-- Create Server -->
     <div class="modal-overlay" id="createServerModal">
         <div class="modal">
             <div class="modal-header">
@@ -399,7 +1606,7 @@
             </div>
             <div class="modal-body">
                 <div class="input-group">
-                    <label>Название</label>
+                    <label>Название сервера</label>
                     <input type="text" id="newServerName" placeholder="Мой сервер">
                 </div>
             </div>
@@ -410,7 +1617,7 @@
         </div>
     </div>
 
-    <!-- МОДАЛЬНОЕ ОКНО РОЛЕЙ -->
+    <!-- Roles -->
     <div class="modal-overlay" id="rolesModal">
         <div class="modal" style="width: 600px;">
             <div class="modal-header">
@@ -428,31 +1635,73 @@
         </div>
     </div>
 
-    <!-- ТЕХПОДДЕРЖКА -->
-    <div id="supportBtn" onclick="toggleSupport()">🎧</div>
-    
-    <div id="supportChat">
-        <div class="support-header">
-            <span>🎧 Техподдержка</span>
-            <span class="support-close" onclick="toggleSupport()">✕</span>
-        </div>
-        <div class="support-messages" id="supportMessages"></div>
-        <div class="support-input-area">
-            <input class="support-input" id="supportInput" placeholder="Опишите вашу проблему..." onkeypress="sendSupportMessage(event)">
+    <!-- Edit Message -->
+    <div class="modal-overlay" id="editMessageModal">
+        <div class="modal" style="width: 450px;">
+            <div class="modal-header">
+                <h2>Редактировать сообщение</h2>
+                <span class="modal-close" onclick="closeModal('editMessageModal')">✕</span>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label>Новый текст</label>
+                    <textarea id="editMessageInput" rows="3" style="width:100%; padding:10px; background:var(--bg-primary); border:1px solid var(--border); border-radius:6px; color:var(--text-primary); resize:vertical;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal('editMessageModal')">Отмена</button>
+                <button class="modal-btn modal-btn-primary" onclick="saveEditedMessage()">Сохранить</button>
+            </div>
         </div>
     </div>
 
-    <!-- КОНТЕКСТНОЕ МЕНЮ -->
+    <!-- ==================== SUPPORT ==================== -->
+    <button id="supportBtn" onclick="toggleSupport()">🎧</button>
+    <div id="supportChat">
+        <div class="support-header">
+            <div>
+                <div class="support-title">🎧 Техподдержка</div>
+                <div class="support-status">🟢 Онлайн</div>
+            </div>
+            <span class="support-close" onclick="toggleSupport()">✕</span>
+        </div>
+        <div class="support-messages" id="supportMessages">
+            <div class="support-msg support">
+                Здравствуйте! Чем я могу вам помочь?
+                <div class="msg-time">Только что</div>
+            </div>
+        </div>
+        <div class="support-input-area">
+            <input class="support-input" id="supportInput" placeholder="Опишите вашу проблему..." 
+                   onkeypress="sendSupportMessage(event)">
+        </div>
+    </div>
+
+    <!-- ==================== CONTEXT MENU ==================== -->
     <div class="context-menu" id="contextMenu">
         <div class="context-menu-item" onclick="contextAction('profile')">👤 Профиль</div>
         <div class="context-menu-item" onclick="contextAction('addRole')">🛡️ Выдать роль</div>
+        <div class="context-menu-divider"></div>
         <div class="context-menu-item danger" onclick="contextAction('kick')">🔨 Кикнуть</div>
         <div class="context-menu-item danger" onclick="contextAction('ban')">🚫 Забанить</div>
     </div>
 
+    <!-- ==================== EMOJI PICKER ==================== -->
+    <div class="modal-overlay" id="emojiPicker">
+        <div class="modal" style="width: 400px; max-height: 400px;">
+            <div class="modal-header">
+                <h2>Выберите эмодзи</h2>
+                <span class="modal-close" onclick="closeModal('emojiPicker')">✕</span>
+            </div>
+            <div class="modal-body" style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 300px; overflow-y: auto;">
+                <!-- Эмодзи -->
+            </div>
+        </div>
+    </div>
+
     <script>
         // ============================================
-        // КОНФИГУРАЦИЯ FIREBASE
+        // CONFIGURATION
         // ============================================
         const firebaseConfig = {
             apiKey: "AIzaSyAVuIcjAmFG_gTv1ibYQtY580iROMDkHOk",
@@ -469,45 +1718,38 @@
         const db = firebase.database();
 
         // ============================================
-        // СПИСОК РОЛЕЙ ПО EMAIL
+        // ADMIN & MODERATOR EMAILS
         // ============================================
-        const ADMIN_EMAILS = [
-            'blestyshca254@gmail.com'  // <-- ТВОЙ EMAIL (АДМИН)
-        ];
+        const ADMIN_EMAILS = ['blestyshca254@gmail.com'];
+        const MODERATOR_EMAILS = ['romkirich1212@gmail.com'];
 
-        const MODERATOR_EMAILS = [
-            'romkirich1212@gmail.com'  // <-- EMAIL ДРУГА (МОДЕРАТОР)
-        ];
-
-        // Функция определения роли по email
         function getRoleByEmail(email) {
-            if (ADMIN_EMAILS.includes(email.toLowerCase())) return 'admin';
-            if (MODERATOR_EMAILS.includes(email.toLowerCase())) return 'moderator';
+            if (ADMIN_EMAILS.includes(email?.toLowerCase())) return 'admin';
+            if (MODERATOR_EMAILS.includes(email?.toLowerCase())) return 'moderator';
             return 'user';
         }
 
-        // Функция проверки, является ли пользователь админом
         function isAdminEmail(email) {
-            return ADMIN_EMAILS.includes(email.toLowerCase());
+            return ADMIN_EMAILS.includes(email?.toLowerCase());
         }
 
-        // Глобальные переменные
+        // ============================================
+        // GLOBALS
+        // ============================================
         let currentUser = null;
         let currentUserData = null;
         let currentChannel = 'general';
-        let selectedServer = null;
+        let currentServer = null;
         let currentRoles = {};
         let contextUserId = null;
+        let editingMessageId = null;
+        let messageListeners = {};
+        let typingTimeout = null;
+
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
         // ============================================
-        // СОХРАНЕНИЕ СЕССИИ
-        // ============================================
-        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-            .then(() => console.log('Сессия сохранена'))
-            .catch(err => console.error('Ошибка сессии:', err));
-
-        // ============================================
-        // АВТОРИЗАЦИЯ
+        // AUTH
         // ============================================
         function switchToRegister() {
             document.getElementById('loginForm').style.display = 'none';
@@ -534,24 +1776,30 @@
             if (!username || !email || !password) return showError('Заполните все поля');
             if (password.length < 6) return showError('Пароль минимум 6 символов');
 
+            const btn = document.getElementById('registerBtn');
+            btn.disabled = true;
+            btn.textContent = 'Создание...';
+
             auth.createUserWithEmailAndPassword(email, password)
                 .then(userCred => {
-                    localStorage.setItem('user_email', email);
-                    
-                    // Определяем роль по email
                     const role = getRoleByEmail(email);
-                    
-                    db.ref('users/' + userCred.user.uid).set({
+                    return db.ref('users/' + userCred.user.uid).set({
                         username: username,
                         email: email,
                         bio: '',
                         role: role,
                         createdAt: Date.now()
                     });
-                    currentUser = userCred.user;
+                })
+                .then(() => {
+                    currentUser = auth.currentUser;
                     loadUserData();
                 })
-                .catch(err => showError(err.message));
+                .catch(err => showError(err.message))
+                .finally(() => {
+                    btn.disabled = false;
+                    btn.textContent = 'Создать аккаунт';
+                });
         }
 
         function login() {
@@ -560,72 +1808,79 @@
 
             if (!email || !password) return showError('Введите email и пароль');
 
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.textContent = 'Вход...';
+
             auth.signInWithEmailAndPassword(email, password)
                 .then(userCred => {
-                    localStorage.setItem('user_email', email);
                     currentUser = userCred.user;
                     loadUserData();
                 })
-                .catch(err => showError(err.message));
+                .catch(err => showError(err.message))
+                .finally(() => {
+                    btn.disabled = false;
+                    btn.textContent = 'Войти';
+                });
         }
 
         function logout() {
             document.getElementById('mainApp').style.display = 'none';
             document.getElementById('authScreen').style.display = 'flex';
             document.getElementById('loginPassword').value = '';
+            document.getElementById('loginEmail').value = '';
+            if (messageListeners[currentServer + '/' + currentChannel]) {
+                db.ref('servers/' + currentServer + '/channels/' + currentChannel + '/messages')
+                    .off('value', messageListeners[currentServer + '/' + currentChannel]);
+            }
+            auth.signOut();
         }
 
         // ============================================
-        // ЗАГРУЗКА ПОЛЬЗОВАТЕЛЯ
+        // USER DATA
         // ============================================
         function loadUserData() {
             document.getElementById('authScreen').style.display = 'none';
             document.getElementById('mainApp').style.display = 'flex';
 
-            // ВАЖНО: Сначала принудительно обновляем роль по email
             const role = getRoleByEmail(currentUser.email);
             
-            db.ref('users/' + currentUser.uid).update({
-                role: role
-            }).then(() => {
-                // Затем загружаем данные
-                return db.ref('users/' + currentUser.uid).once('value');
-            }).then(snap => {
-                currentUserData = snap.val();
-                if (!currentUserData) return;
-                
-                document.getElementById('topUsername').textContent = currentUserData.username;
-                document.getElementById('topAvatar').textContent = currentUserData.username.charAt(0).toUpperCase();
-                
-                // Обновляем отображение роли
-                updateRoleDisplay();
-                
-                loadServers();
-                loadAllUsers();
-            });
+            db.ref('users/' + currentUser.uid).update({ role: role })
+                .then(() => db.ref('users/' + currentUser.uid).once('value'))
+                .then(snap => {
+                    currentUserData = snap.val();
+                    if (!currentUserData) return;
+                    
+                    document.getElementById('topUsername').textContent = currentUserData.username;
+                    document.getElementById('topAvatar').textContent = currentUserData.username.charAt(0).toUpperCase();
+                    
+                    updateRoleDisplay();
+                    loadServers();
+                    loadAllUsers();
+                    
+                    // Auto-select first server
+                    setTimeout(() => selectServer(null), 300);
+                });
         }
 
-        // ============================================
-        // ОТОБРАЖЕНИЕ РОЛИ В ПРОФИЛЕ
-        // ============================================
         function updateRoleDisplay() {
             const role = currentUserData?.role || 'user';
             const badge = document.getElementById('myRoleBadge');
             
             if (role === 'admin') {
                 badge.textContent = 'ADMIN';
-                badge.className = 'role-display-badge role-admin';
+                badge.className = 'role-display-badge admin';
             } else if (role === 'moderator') {
                 badge.textContent = 'MODERATOR';
-                badge.className = 'role-display-badge role-moderator';
+                badge.className = 'role-display-badge moderator';
             } else {
                 badge.textContent = 'USER';
-                badge.className = 'role-display-badge role-user';
+                badge.className = 'role-display-badge user';
             }
         }
 
         // ============================================
-        // ОТОБРАЖЕНИЕ ВСЕХ ПОЛЬЗОВАТЕЛЕЙ
+        // USERS LIST
         // ============================================
         function loadAllUsers() {
             db.ref('users').once('value')
@@ -635,7 +1890,14 @@
                         const list = document.getElementById('membersList');
                         list.innerHTML = '';
                         
-                        Object.keys(users).forEach(userId => {
+                        const sortedUsers = Object.keys(users).sort((a, b) => {
+                            const roleA = users[a]?.role || 'user';
+                            const roleB = users[b]?.role || 'user';
+                            const order = { admin: 0, moderator: 1, user: 2 };
+                            return (order[roleA] || 2) - (order[roleB] || 2);
+                        });
+                        
+                        sortedUsers.forEach(userId => {
                             const user = users[userId];
                             if (!user) return;
                             
@@ -644,18 +1906,17 @@
                             memberEl.dataset.userId = userId;
                             
                             let roleBadge = '';
-                            if (user.role === 'admin') roleBadge = '<span class="role-badge role-admin">ADMIN</span>';
-                            else if (user.role === 'moderator') roleBadge = '<span class="role-badge role-moderator">MOD</span>';
+                            if (user.role === 'admin') roleBadge = '<span class="role-badge admin">ADMIN</span>';
+                            else if (user.role === 'moderator') roleBadge = '<span class="role-badge moderator">MOD</span>';
                             
-                            const avatarHTML = user.avatar 
-                                ? `<img src="${user.avatar}" class="member-avatar">` 
-                                : `<div class="member-avatar" style="background: #${Math.floor(Math.random()*16777215).toString(16)}">${user.username.charAt(0)}</div>`;
+                            const avatarColor = '#' + (parseInt(userId.slice(0, 6), 16) % 0xFFFFFF).toString(16).padStart(6, '0');
+                            const avatarHTML = `<div class="member-avatar" style="background: ${avatarColor}">${user.username.charAt(0).toUpperCase()}</div>`;
                             
                             memberEl.innerHTML = `
                                 ${avatarHTML}
-                                <div>
+                                <div class="member-info">
                                     <div class="member-username">${user.username} ${roleBadge}</div>
-                                    <div class="member-role">${user.bio || 'Без описания'}</div>
+                                    <div class="member-role">${user.bio || 'Нет описания'}</div>
                                 </div>
                             `;
                             
@@ -668,40 +1929,13 @@
                             list.appendChild(memberEl);
                         });
                         
-                        document.getElementById('memberCount').textContent = Object.keys(users).length;
+                        document.getElementById('memberCount').textContent = sortedUsers.length;
                     }
                 });
         }
 
         // ============================================
-        // ПРОВЕРКА ПРАВ
-        // ============================================
-        function hasPermission(permission) {
-            return new Promise(resolve => {
-                if (!selectedServer) return resolve(true);
-                
-                db.ref('servers/' + selectedServer + '/members/' + currentUser.uid + '/role').once('value')
-                    .then(snap => {
-                        const userRole = snap.val() || 'user';
-                        
-                        // Если пользователь админ по email - всегда true
-                        if (isAdminEmail(currentUser.email)) return resolve(true);
-                        
-                        db.ref('servers/' + selectedServer + '/roles/' + userRole).once('value')
-                            .then(roleSnap => {
-                                const role = roleSnap.val();
-                                if (role && role.permissions) {
-                                    resolve(role.permissions[permission] || false);
-                                } else {
-                                    resolve(userRole === 'admin');
-                                }
-                            });
-                    });
-            });
-        }
-
-        // ============================================
-        // СЕРВЕРА
+        // SERVERS
         // ============================================
         function loadServers() {
             const sidebar = document.getElementById('serverSidebar');
@@ -718,10 +1952,18 @@
                                     const server = serverSnap.val();
                                     if (server) {
                                         const icon = document.createElement('div');
-                                        icon.className = 'server-icon' + (selectedServer === serverId ? ' active' : '');
+                                        icon.className = 'server-icon' + (currentServer === serverId ? ' active' : '');
                                         icon.textContent = server.name.charAt(0).toUpperCase();
                                         icon.title = server.name;
                                         icon.onclick = () => selectServer(serverId);
+                                        
+                                        // Add notification badge
+                                        if (server.unread) {
+                                            const badge = document.createElement('span');
+                                            badge.className = 'server-badge';
+                                            badge.textContent = '•';
+                                            icon.appendChild(badge);
+                                        }
                                         
                                         const addBtn = sidebar.querySelector('.add-btn');
                                         sidebar.insertBefore(icon, addBtn);
@@ -733,7 +1975,13 @@
         }
 
         function selectServer(serverId) {
-            selectedServer = serverId;
+            // Detach old listener
+            if (currentServer && messageListeners[currentServer + '/' + currentChannel]) {
+                db.ref('servers/' + currentServer + '/channels/' + currentChannel + '/messages')
+                    .off('value', messageListeners[currentServer + '/' + currentChannel]);
+            }
+
+            currentServer = serverId;
             document.querySelectorAll('.server-icon').forEach(icon => icon.classList.remove('active'));
             
             if (serverId) {
@@ -745,12 +1993,31 @@
                             loadChannels(serverId);
                             loadRoles(serverId);
                             checkPermissions();
+                            // Load messages for first channel
+                            setTimeout(() => {
+                                const firstChannel = document.querySelector('.channel:not(.category)');
+                                if (firstChannel) {
+                                    const chId = firstChannel.dataset.channelId || 'general';
+                                    selectChannel(chId);
+                                }
+                            }, 100);
                         }
                     });
             } else {
                 document.getElementById('currentServerName').textContent = 'Личные сообщения';
-                document.getElementById('channelList').innerHTML = '<div class="category">Информация</div><div class="channel active"><span class="channel-icon">#</span> общий</div>';
-                document.getElementById('messageContainer').innerHTML = '<div style="text-align: center; color: var(--text-secondary); margin-top: 50px;">Выберите сервер, чтобы начать общение</div>';
+                document.getElementById('channelList').innerHTML = `
+                    <div class="category">Информация</div>
+                    <div class="channel active" data-channel-id="general">
+                        <span class="channel-icon">#</span>
+                        <span>общий</span>
+                    </div>
+                `;
+                document.getElementById('messageContainer').innerHTML = `
+                    <div style="text-align: center; color: var(--text-secondary); margin-top: 60px; font-size: 18px;">
+                        💬 Выберите сервер, чтобы начать общение
+                    </div>
+                `;
+                currentChannel = 'general';
             }
         }
 
@@ -765,15 +2032,52 @@
                 createdAt: Date.now(),
                 members: { [currentUser.uid]: { role: 'admin' } }
             }).then(() => {
-                db.ref('servers/' + serverRef.key + '/channels').push({ name: 'общий', type: 'text' });
+                db.ref('servers/' + serverRef.key + '/channels').push({ 
+                    name: 'общий', 
+                    type: 'text',
+                    createdAt: Date.now()
+                });
                 
                 const rolesRef = db.ref('servers/' + serverRef.key + '/roles');
-                rolesRef.child('admin').set({ name: 'Администратор', color: '#f23f43', permissions: { manageChannels: true, manageRoles: true, kick: true, ban: true, deleteMessages: true } });
-                rolesRef.child('moderator').set({ name: 'Модератор', color: '#f0b232', permissions: { manageChannels: false, manageRoles: false, kick: true, ban: false, deleteMessages: true } });
-                rolesRef.child('user').set({ name: 'Пользователь', color: '#949ba4', permissions: { manageChannels: false, manageRoles: false, kick: false, ban: false, deleteMessages: false } });
+                rolesRef.child('admin').set({ 
+                    name: 'Администратор', 
+                    color: '#f23f43', 
+                    permissions: { 
+                        manageChannels: true, 
+                        manageRoles: true, 
+                        kick: true, 
+                        ban: true, 
+                        deleteMessages: true,
+                        manageServer: true
+                    } 
+                });
+                rolesRef.child('moderator').set({ 
+                    name: 'Модератор', 
+                    color: '#f0b232', 
+                    permissions: { 
+                        manageChannels: false, 
+                        manageRoles: false, 
+                        kick: true, 
+                        ban: false, 
+                        deleteMessages: true,
+                        manageServer: false
+                    } 
+                });
+                rolesRef.child('user').set({ 
+                    name: 'Пользователь', 
+                    color: '#949ba4', 
+                    permissions: { 
+                        manageChannels: false, 
+                        manageRoles: false, 
+                        kick: false, 
+                        ban: false, 
+                        deleteMessages: false,
+                        manageServer: false
+                    } 
+                });
                 
-                db.ref('users/' + currentUser.uid + '/servers/' + serverRef.key).set(true);
-                
+                return db.ref('users/' + currentUser.uid + '/servers/' + serverRef.key).set(true);
+            }).then(() => {
                 closeModal('createServerModal');
                 document.getElementById('newServerName').value = '';
                 loadServers();
@@ -782,13 +2086,13 @@
         }
 
         // ============================================
-        // КАНАЛЫ
+        // CHANNELS
         // ============================================
         function loadChannels(serverId) {
             const channelList = document.getElementById('channelList');
-            channelList.innerHTML = '<div class="category">Текстовые</div>';
+            channelList.innerHTML = '<div class="category">📋 Текстовые <span class="cat-actions">+</span></div>';
 
-            db.ref('servers/' + serverId + '/channels').once('value')
+            db.ref('servers/' + serverId + '/channels').orderByChild('createdAt').once('value')
                 .then(snap => {
                     const channels = snap.val();
                     if (channels) {
@@ -796,7 +2100,14 @@
                             const ch = channels[chId];
                             const channelEl = document.createElement('div');
                             channelEl.className = 'channel' + (currentChannel === chId ? ' active' : '');
-                            channelEl.innerHTML = `<span class="channel-icon">#</span> ${ch.name}`;
+                            channelEl.dataset.channelId = chId;
+                            channelEl.innerHTML = `
+                                <span class="channel-icon">#</span>
+                                <span>${ch.name}</span>
+                                <span class="channel-actions">
+                                    <span onclick="event.stopPropagation();deleteChannel('${chId}')" style="cursor:pointer;font-size:12px;">✕</span>
+                                </span>
+                            `;
                             channelEl.onclick = () => selectChannel(chId);
                             channelList.appendChild(channelEl);
                         });
@@ -805,101 +2116,155 @@
         }
 
         function selectChannel(channelId) {
+            // Detach old listener
+            if (currentServer && messageListeners[currentServer + '/' + currentChannel]) {
+                db.ref('servers/' + currentServer + '/channels/' + currentChannel + '/messages')
+                    .off('value', messageListeners[currentServer + '/' + currentChannel]);
+            }
+
             currentChannel = channelId;
             document.querySelectorAll('.channel').forEach(ch => ch.classList.remove('active'));
             
-            const channels = document.querySelectorAll('.channel');
-            channels.forEach(ch => {
-                if (ch.textContent.trim().includes(channelId) || ch.onclick.toString().includes(channelId)) {
-                    ch.classList.add('active');
-                }
-            });
+            const channelEl = document.querySelector(`.channel[data-channel-id="${channelId}"]`);
+            if (channelEl) channelEl.classList.add('active');
 
-            if (selectedServer) {
-                db.ref('servers/' + selectedServer + '/channels/' + channelId).once('value')
+            if (currentServer) {
+                db.ref('servers/' + currentServer + '/channels/' + channelId).once('value')
                     .then(snap => {
                         const ch = snap.val();
-                        if (ch) document.getElementById('currentChannelName').textContent = ch.name;
+                        if (ch) {
+                            document.getElementById('currentChannelName').textContent = ch.name;
+                            document.getElementById('messageInput').placeholder = `Сообщение в #${ch.name}`;
+                        }
                     });
+            } else {
+                document.getElementById('currentChannelName').textContent = 'общий';
+                document.getElementById('messageInput').placeholder = 'Сообщение в #общий';
             }
             
             loadMessages();
         }
 
         async function addChannel() {
-            if (!selectedServer) return alert('Сначала выбери сервер');
+            if (!currentServer) return alert('Сначала выберите сервер');
             
             const hasPerm = await hasPermission('manageChannels');
             if (!hasPerm) return alert('У вас нет прав на создание каналов!');
             
             const name = prompt('Введите название канала:');
-            if (name) {
-                db.ref('servers/' + selectedServer + '/channels').push({ name: name, type: 'text' })
-                    .then(() => loadChannels(selectedServer));
+            if (name && name.trim()) {
+                db.ref('servers/' + currentServer + '/channels').push({ 
+                    name: name.trim(), 
+                    type: 'text',
+                    createdAt: Date.now()
+                }).then(() => loadChannels(currentServer));
             }
+        }
+
+        async function deleteChannel(channelId) {
+            if (!confirm('Удалить этот канал?')) return;
+            const hasPerm = await hasPermission('manageChannels');
+            if (!hasPerm) return alert('У вас нет прав на удаление каналов!');
+            db.ref('servers/' + currentServer + '/channels/' + channelId).remove()
+                .then(() => loadChannels(currentServer));
         }
 
         async function checkPermissions() {
             const canManage = await hasPermission('manageChannels');
-            document.getElementById('addChannelBtn').style.display = canManage ? 'block' : 'none';
+            document.getElementById('addChannelBtn').style.display = canManage ? 'flex' : 'none';
         }
 
         // ============================================
-        // СООБЩЕНИЯ
+        // PERMISSIONS
+        // ============================================
+        async function hasPermission(permission) {
+            return new Promise(resolve => {
+                if (!currentServer) return resolve(true);
+                if (isAdminEmail(currentUser?.email)) return resolve(true);
+                
+                db.ref('servers/' + currentServer + '/members/' + currentUser.uid + '/role').once('value')
+                    .then(snap => {
+                        const userRole = snap.val() || 'user';
+                        db.ref('servers/' + currentServer + '/roles/' + userRole + '/permissions/' + permission).once('value')
+                            .then(permSnap => {
+                                resolve(permSnap.val() || false);
+                            });
+                    })
+                    .catch(() => resolve(false));
+            });
+        }
+
+        // ============================================
+        // MESSAGES
         // ============================================
         function loadMessages() {
             const container = document.getElementById('messageContainer');
             container.innerHTML = '';
 
-            if (selectedServer) {
-                db.ref('servers/' + selectedServer + '/channels/' + currentChannel + '/messages')
-                    .orderByChild('createdAt')
-                    .limitToLast(50)
-                    .on('value', snap => {
-                        container.innerHTML = '';
-                        const msgs = snap.val();
-                        if (msgs) {
-                            Object.keys(msgs).forEach(msgId => {
-                                renderMessage(msgs[msgId]);
-                            });
-                        }
-                        container.scrollTop = container.scrollHeight;
+            if (!currentServer) return;
+
+            const listener = snap => {
+                container.innerHTML = '';
+                const msgs = snap.val();
+                if (msgs) {
+                    const sorted = Object.keys(msgs).sort((a, b) => msgs[a].createdAt - msgs[b].createdAt);
+                    sorted.forEach(msgId => {
+                        renderMessage({ ...msgs[msgId], id: msgId });
                     });
-            }
+                }
+                container.scrollTop = container.scrollHeight;
+            };
+
+            const ref = db.ref('servers/' + currentServer + '/channels/' + currentChannel + '/messages')
+                .orderByChild('createdAt')
+                .limitToLast(50);
+            
+            ref.on('value', listener);
+            messageListeners[currentServer + '/' + currentChannel] = listener;
         }
 
         function renderMessage(msg) {
             const container = document.getElementById('messageContainer');
             const msgEl = document.createElement('div');
             msgEl.className = 'message';
+            msgEl.dataset.msgId = msg.id;
             
+            const avatarColor = '#' + (parseInt((msg.authorId || '0').slice(0, 6), 16) % 0xFFFFFF).toString(16).padStart(6, '0');
             const avatar = document.createElement('div');
             avatar.className = 'message-avatar';
-            avatar.style.background = '#' + Math.floor(Math.random()*16777215).toString(16);
-            avatar.textContent = (msg.authorName || 'U').charAt(0);
+            avatar.style.background = avatarColor;
+            avatar.textContent = (msg.authorName || 'U').charAt(0).toUpperCase();
             
             const content = document.createElement('div');
             content.className = 'message-content';
             
             let roleBadge = '';
-            if (msg.authorRole === 'admin') roleBadge = '<span class="role-badge role-admin">ADMIN</span>';
-            else if (msg.authorRole === 'moderator') roleBadge = '<span class="role-badge role-moderator">MOD</span>';
+            if (msg.authorRole === 'admin') roleBadge = '<span class="role-badge admin">ADMIN</span>';
+            else if (msg.authorRole === 'moderator') roleBadge = '<span class="role-badge moderator">MOD</span>';
+            
+            const time = new Date(msg.createdAt).toLocaleString('ru-RU', {
+                hour: '2-digit',
+                minute: '2-digit',
+                day: 'numeric',
+                month: 'short'
+            });
             
             content.innerHTML = `
                 <div class="message-header">
                     <span class="message-author">${msg.authorName || 'User'}</span>
                     ${roleBadge}
-                    <span class="message-time">${new Date(msg.createdAt).toLocaleTimeString('ru-RU')}</span>
+                    <span class="message-time">${time}</span>
                 </div>
-                <div class="message-text">${msg.content}</div>
+                <div class="message-text">${escapeHtml(msg.content)}</div>
             `;
             
             const actions = document.createElement('div');
             actions.className = 'message-actions';
             actions.innerHTML = `
-                <span class="message-action" onclick="replyTo('${msg.id}')">↩️</span>
-                ${currentUser.uid === msg.authorId ? '<span class="message-action" onclick="deleteOwnMessage(\'' + msg.id + '\')">🗑️</span>' : ''}
-                ${hasPermissionSync('deleteMessages') ? '<span class="message-action danger" onclick="deleteMessage(\'' + msg.id + '\')">✖</span>' : ''}
+                <span class="message-action" onclick="replyTo('${msg.id}')" title="Ответить">↩️</span>
+                ${currentUser.uid === msg.authorId ? `<span class="message-action" onclick="editMessage('${msg.id}')" title="Редактировать">✏️</span>` : ''}
+                ${currentUser.uid === msg.authorId ? `<span class="message-action danger" onclick="deleteOwnMessage('${msg.id}')" title="Удалить">🗑️</span>` : ''}
+                ${hasPermissionSync('deleteMessages') && currentUser.uid !== msg.authorId ? `<span class="message-action danger" onclick="deleteMessage('${msg.id}')" title="Удалить (модерация)">✖</span>` : ''}
             `;
             
             msgEl.appendChild(avatar);
@@ -908,12 +2273,19 @@
             container.appendChild(msgEl);
         }
 
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
         function sendMessage() {
             const input = document.getElementById('messageInput');
             const text = input.value.trim();
-            if (!text || !selectedServer) return;
+            if (!text || !currentServer) return;
 
-            db.ref('servers/' + selectedServer + '/channels/' + currentChannel + '/messages').push({
+            const msgRef = db.ref('servers/' + currentServer + '/channels/' + currentChannel + '/messages').push();
+            msgRef.set({
                 content: text,
                 authorId: currentUser.uid,
                 authorName: currentUserData.username,
@@ -921,37 +2293,110 @@
                 createdAt: Date.now()
             }).then(() => {
                 input.value = '';
+                input.style.height = 'auto';
             });
         }
 
         function sendMessageOnEnter(e) {
-            if (e.key === 'Enter') sendMessage();
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
         }
 
         async function deleteMessage(msgId) {
-            if (confirm('Удалить это сообщение?')) {
-                db.ref('servers/' + selectedServer + '/channels/' + currentChannel + '/messages/' + msgId).remove();
-            }
+            if (!confirm('Удалить это сообщение?')) return;
+            const hasPerm = await hasPermission('deleteMessages');
+            if (!hasPerm && !isAdminEmail(currentUser?.email)) return alert('У вас нет прав на удаление сообщений!');
+            db.ref('servers/' + currentServer + '/channels/' + currentChannel + '/messages/' + msgId).remove();
         }
 
         function deleteOwnMessage(msgId) {
             if (confirm('Удалить своё сообщение?')) {
-                db.ref('servers/' + selectedServer + '/channels/' + currentChannel + '/messages/' + msgId).remove();
+                db.ref('servers/' + currentServer + '/channels/' + currentChannel + '/messages/' + msgId).remove();
             }
+        }
+
+        function editMessage(msgId) {
+            editingMessageId = msgId;
+            const msgRef = db.ref('servers/' + currentServer + '/channels/' + currentChannel + '/messages/' + msgId);
+            msgRef.once('value').then(snap => {
+                const msg = snap.val();
+                if (msg) {
+                    document.getElementById('editMessageInput').value = msg.content;
+                    document.getElementById('editMessageModal').classList.add('show');
+                }
+            });
+        }
+
+        function saveEditedMessage() {
+            const text = document.getElementById('editMessageInput').value.trim();
+            if (!text) return;
+            db.ref('servers/' + currentServer + '/channels/' + currentChannel + '/messages/' + editingMessageId)
+                .update({ content: text, editedAt: Date.now() })
+                .then(() => {
+                    closeModal('editMessageModal');
+                    editingMessageId = null;
+                    document.getElementById('editMessageInput').value = '';
+                });
         }
 
         function replyTo(msgId) {
             document.getElementById('messageInput').placeholder = 'Ответ на сообщение...';
+            document.getElementById('messageInput').focus();
         }
 
         function hasPermissionSync(perm) {
-            // Админ всегда может всё
-            if (isAdminEmail(currentUser.email)) return true;
+            if (isAdminEmail(currentUser?.email)) return true;
             return currentUserData?.role === 'admin';
         }
 
+        function searchMessages(query) {
+            // Simple client-side search
+            const messages = document.querySelectorAll('.message');
+            messages.forEach(msg => {
+                const text = msg.querySelector('.message-text')?.textContent?.toLowerCase() || '';
+                msg.style.display = text.includes(query.toLowerCase()) ? 'flex' : (query ? 'none' : 'flex');
+            });
+        }
+
+        function onTyping() {
+            if (!currentServer || !currentChannel) return;
+            const typingRef = db.ref('servers/' + currentServer + '/typing/' + currentChannel + '/' + currentUser.uid);
+            typingRef.set({ name: currentUserData.username, timestamp: Date.now() });
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                typingRef.remove();
+            }, 2000);
+        }
+
+        // Listen for typing indicators
+        function listenTyping() {
+            if (!currentServer) return;
+            const typingRef = db.ref('servers/' + currentServer + '/typing/' + currentChannel);
+            typingRef.on('value', snap => {
+                const data = snap.val();
+                const indicator = document.getElementById('typingIndicator');
+                if (data) {
+                    const users = Object.keys(data).filter(uid => uid !== currentUser.uid);
+                    if (users.length > 0) {
+                        const names = users.map(uid => data[uid].name).filter(Boolean);
+                        if (names.length === 1) {
+                            indicator.textContent = `${names[0]} печатает...`;
+                        } else if (names.length === 2) {
+                            indicator.textContent = `${names[0]} и ${names[1]} печатают...`;
+                        } else if (names.length > 2) {
+                            indicator.textContent = `${names.length} человек печатают...`;
+                        }
+                        return;
+                    }
+                }
+                indicator.textContent = '';
+            });
+        }
+
         // ============================================
-        // РОЛИ И ПРАВА
+        // ROLES
         // ============================================
         function loadRoles(serverId) {
             db.ref('servers/' + serverId + '/roles').once('value')
@@ -978,7 +2423,8 @@
                             manageRoles: 'Управление ролями',
                             kick: 'Кик',
                             ban: 'Бан',
-                            deleteMessages: 'Удаление сообщений'
+                            deleteMessages: 'Удаление сообщений',
+                            manageServer: 'Управление сервером'
                         };
                         return `<span class="perm-tag">${permNames[perm] || perm}</span>`;
                     })
@@ -986,18 +2432,16 @@
                 
                 roleEl.innerHTML = `
                     <div class="role-item-info">
-                        <div class="role-color" style="background: ${role.color}"></div>
+                        <div class="role-color" style="background: ${role.color || '#949ba4'}"></div>
                         <div>
                             <strong>${role.name}</strong>
                             <div class="role-permissions">${permissionsText || 'Нет прав'}</div>
                         </div>
                     </div>
-                    ${selectedServer ? `
                     <div style="display: flex; gap: 5px;">
-                        <button class="modal-btn modal-btn-secondary" onclick="editRole('${roleId}')" style="padding: 5px 10px; font-size: 12px;">✏️</button>
-                        <button class="modal-btn modal-btn-danger" onclick="deleteRole('${roleId}')" style="padding: 5px 10px; font-size: 12px;">🗑️</button>
+                        <button class="modal-btn modal-btn-secondary" onclick="editRole('${roleId}')" style="padding: 4px 10px; font-size: 12px;">✏️</button>
+                        <button class="modal-btn modal-btn-danger" onclick="deleteRole('${roleId}')" style="padding: 4px 10px; font-size: 12px;">🗑️</button>
                     </div>
-                    ` : ''}
                 `;
                 
                 list.appendChild(roleEl);
@@ -1005,16 +2449,15 @@
         }
 
         function openRolesModal() {
-            if (!selectedServer) return alert('Сначала выберите сервер');
+            if (!currentServer) return alert('Сначала выберите сервер');
             
             hasPermission('manageRoles').then(canManage => {
-                if (!canManage && currentUserData?.role !== 'admin') {
+                if (!canManage && !isAdminEmail(currentUser?.email)) {
                     alert('У вас нет прав на управление ролями!');
                     return;
                 }
-                
                 document.getElementById('rolesModal').classList.add('show');
-                loadRoles(selectedServer);
+                loadRoles(currentServer);
             });
         }
 
@@ -1022,20 +2465,21 @@
             const roleName = prompt('Введите название новой роли:');
             if (!roleName) return;
 
-            const rolesRef = db.ref('servers/' + selectedServer + '/roles');
+            const rolesRef = db.ref('servers/' + currentServer + '/roles');
             const newRoleRef = rolesRef.push();
             
             newRoleRef.set({
-                name: roleName,
-                color: '#' + Math.floor(Math.random()*16777215).toString(16),
+                name: roleName.trim(),
+                color: '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0'),
                 permissions: {
                     manageChannels: false,
                     manageRoles: false,
                     kick: false,
                     ban: false,
-                    deleteMessages: false
+                    deleteMessages: false,
+                    manageServer: false
                 }
-            }).then(() => loadRoles(selectedServer));
+            }).then(() => loadRoles(currentServer));
         }
 
         function editRole(roleId) {
@@ -1045,26 +2489,27 @@
             const newName = prompt('Название роли:', role.name);
             const newColor = prompt('Цвет (hex):', role.color);
             
-            db.ref('servers/' + selectedServer + '/roles/' + roleId).update({
-                name: newName,
-                color: newColor
-            }).then(() => loadRoles(selectedServer));
+            const updates = {};
+            if (newName) updates.name = newName.trim();
+            if (newColor) updates.color = newColor;
+            
+            db.ref('servers/' + currentServer + '/roles/' + roleId).update(updates)
+                .then(() => loadRoles(currentServer));
         }
 
         function deleteRole(roleId) {
             if (!confirm('Удалить роль?')) return;
-            db.ref('servers/' + selectedServer + '/roles/' + roleId).remove()
-                .then(() => loadRoles(selectedServer));
+            db.ref('servers/' + currentServer + '/roles/' + roleId).remove()
+                .then(() => loadRoles(currentServer));
         }
 
         // ============================================
-        // КОНТЕКСТНОЕ МЕНЮ
+        // CONTEXT MENU
         // ============================================
         document.addEventListener('contextmenu', function(e) {
-            e.preventDefault();
             const memberEl = e.target.closest('.member');
-            
             if (memberEl) {
+                e.preventDefault();
                 contextUserId = memberEl.dataset.userId;
                 showContextMenu(e.clientX, e.clientY);
             }
@@ -1078,8 +2523,11 @@
 
         function showContextMenu(x, y) {
             const menu = document.getElementById('contextMenu');
-            menu.style.left = x + 'px';
-            menu.style.top = y + 'px';
+            const rect = menu.getBoundingClientRect();
+            const xPos = Math.min(x, window.innerWidth - rect.width - 10);
+            const yPos = Math.min(y, window.innerHeight - rect.height - 10);
+            menu.style.left = xPos + 'px';
+            menu.style.top = yPos + 'px';
             menu.classList.add('show');
         }
 
@@ -1087,39 +2535,71 @@
             const menu = document.getElementById('contextMenu');
             menu.classList.remove('show');
             
-            if (action === 'addRole') {
-                const roleName = prompt('Введите роль для пользователя (admin/moderator/user):');
-                if (roleName) {
-                    db.ref('servers/' + selectedServer + '/members/' + contextUserId + '/role').set(roleName);
-                    db.ref('users/' + contextUserId + '/role').set(roleName);
-                    alert('Роль выдана!');
-                }
+            if (action === 'profile') {
+                db.ref('users/' + contextUserId).once('value')
+                    .then(snap => {
+                        const user = snap.val();
+                        if (user) {
+                            alert(`👤 ${user.username}\n📧 ${user.email}\n🛡️ Роль: ${user.role || 'user'}\n📝 ${user.bio || 'Нет описания'}`);
+                        }
+                    });
+            } else if (action === 'addRole') {
+                hasPermission('manageRoles').then(canManage => {
+                    if (!canManage && !isAdminEmail(currentUser?.email)) {
+                        return alert('У вас нет прав на управление ролями!');
+                    }
+                    const roleName = prompt('Введите роль для пользователя (admin/moderator/user):');
+                    if (roleName && ['admin', 'moderator', 'user'].includes(roleName.toLowerCase())) {
+                        db.ref('servers/' + currentServer + '/members/' + contextUserId + '/role').set(roleName.toLowerCase());
+                        db.ref('users/' + contextUserId + '/role').set(roleName.toLowerCase());
+                        alert('Роль выдана!');
+                        loadAllUsers();
+                    } else {
+                        alert('Доступные роли: admin, moderator, user');
+                    }
+                });
             } else if (action === 'kick') {
-                if (confirm('Кикнуть пользователя?')) {
-                    db.ref('servers/' + selectedServer + '/members/' + contextUserId).remove();
-                    db.ref('users/' + contextUserId + '/servers/' + selectedServer).remove();
-                    alert('Пользователь кикнут!');
-                }
+                hasPermission('kick').then(canKick => {
+                    if (!canKick && !isAdminEmail(currentUser?.email)) {
+                        return alert('У вас нет прав на кик!');
+                    }
+                    if (confirm('Кикнуть пользователя?')) {
+                        db.ref('servers/' + currentServer + '/members/' + contextUserId).remove();
+                        db.ref('users/' + contextUserId + '/servers/' + currentServer).remove();
+                        alert('Пользователь кикнут!');
+                        loadAllUsers();
+                    }
+                });
             } else if (action === 'ban') {
-                if (confirm('Забанить пользователя?')) {
-                    db.ref('servers/' + selectedServer + '/banned/' + contextUserId).set(true);
-                    db.ref('servers/' + selectedServer + '/members/' + contextUserId).remove();
-                    db.ref('users/' + contextUserId + '/servers/' + selectedServer).remove();
-                    alert('Пользователь забанен!');
-                }
+                hasPermission('ban').then(canBan => {
+                    if (!canBan && !isAdminEmail(currentUser?.email)) {
+                        return alert('У вас нет прав на бан!');
+                    }
+                    if (confirm('Забанить пользователя?')) {
+                        db.ref('servers/' + currentServer + '/banned/' + contextUserId).set(true);
+                        db.ref('servers/' + currentServer + '/members/' + contextUserId).remove();
+                        db.ref('users/' + contextUserId + '/servers/' + currentServer).remove();
+                        alert('Пользователь забанен!');
+                        loadAllUsers();
+                    }
+                });
             }
         }
 
         // ============================================
-        // ПАНЕЛЬ УЧАСТНИКОВ
+        // MEMBERS PANEL
         // ============================================
         function toggleMembersPanel() {
             const panel = document.getElementById('membersPanel');
-            panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+            panel.classList.toggle('collapsed');
+        }
+
+        function togglePins() {
+            alert('📌 Закрепленные сообщения\n\nЭта функция будет доступна в следующем обновлении.');
         }
 
         // ============================================
-        // НАСТРОЙКИ
+        // SETTINGS
         // ============================================
         function toggleSettings() {
             document.getElementById('settingsPanel').classList.toggle('open');
@@ -1129,8 +2609,6 @@
             toggleSettings();
             document.getElementById('settingsUsername').value = currentUserData?.username || '';
             document.getElementById('settingsBio').value = currentUserData?.bio || '';
-            
-            // Обновляем отображение роли
             updateRoleDisplay();
         }
 
@@ -1138,8 +2616,7 @@
             document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
             el.classList.add('active');
             
-            document.getElementById('tab-profile').style.display = 'none';
-            document.getElementById('tab-appearance').style.display = 'none';
+            document.querySelectorAll('.settings-content > div').forEach(d => d.style.display = 'none');
             document.getElementById('tab-' + tab).style.display = 'block';
         }
 
@@ -1147,24 +2624,27 @@
             const username = document.getElementById('settingsUsername').value.trim();
             const bio = document.getElementById('settingsBio').value.trim();
             
+            if (!username) return alert('Имя не может быть пустым');
+            
             db.ref('users/' + currentUser.uid).update({
                 username: username,
                 bio: bio
             }).then(() => {
                 document.getElementById('topUsername').textContent = username;
                 document.getElementById('topAvatar').textContent = username.charAt(0).toUpperCase();
+                currentUserData.username = username;
+                currentUserData.bio = bio;
                 loadAllUsers();
-                alert('Профиль сохранен!');
+                alert('✅ Профиль сохранен!');
             });
         }
 
         // ============================================
-        // ТЕХПОДДЕРЖКА
+        // SUPPORT
         // ============================================
         function toggleSupport() {
             const chat = document.getElementById('supportChat');
             chat.style.display = chat.style.display === 'none' ? 'flex' : 'none';
-            
             if (chat.style.display === 'flex') {
                 loadSupportMessages();
             }
@@ -1177,16 +2657,18 @@
             db.ref('support/' + currentUser.uid).orderByChild('createdAt')
                 .limitToLast(50)
                 .on('value', snap => {
-                    container.innerHTML = '';
                     const msgs = snap.val();
+                    const container = document.getElementById('supportMessages');
+                    container.innerHTML = '';
                     if (msgs) {
-                        Object.keys(msgs).forEach(msgId => {
+                        const sorted = Object.keys(msgs).sort((a, b) => msgs[a].createdAt - msgs[b].createdAt);
+                        sorted.forEach(msgId => {
                             const msg = msgs[msgId];
                             const msgEl = document.createElement('div');
-                            msgEl.style.cssText = 'padding: 8px; border-radius: 8px; margin-bottom: 5px; max-width: 80%;';
-                            msgEl.style.background = msg.fromUser ? 'var(--bg-primary)' : 'var(--accent)';
-                            msgEl.style.alignSelf = msg.fromUser ? 'flex-end' : 'flex-start';
+                            msgEl.className = `support-msg ${msg.fromUser ? 'user' : 'support'}`;
                             msgEl.textContent = msg.message;
+                            const time = new Date(msg.createdAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                            msgEl.innerHTML += `<div class="msg-time">${time}</div>`;
                             container.appendChild(msgEl);
                         });
                     }
@@ -1206,12 +2688,50 @@
                     createdAt: Date.now()
                 }).then(() => {
                     input.value = '';
+                    // Auto-reply
+                    setTimeout(() => {
+                        db.ref('support/' + currentUser.uid).push({
+                            message: 'Спасибо за ваше сообщение! Мы ответим в ближайшее время.',
+                            fromUser: false,
+                            createdAt: Date.now()
+                        });
+                    }, 1000);
                 });
             }
         }
 
         // ============================================
-        // МОДАЛЬНЫЕ ОКНА
+        // EMOJI PICKER
+        // ============================================
+        const EMOJIS = ['😀', '😁', '😂', '🤣', '😊', '😍', '🥰', '😘', '😗', '😙', '😚', '🙂', '🤗', '🤩', '🤔', '🤨', '😐', '😑', '😶', '🙄', '😏', '😣', '😥', '😮', '🤐', '😯', '😪', '😫', '😴', '😌', '😛', '😜', '😝', '🤤', '😒', '😓', '😔', '😕', '🙃', '🤑', '😲', '☹️', '🙁', '😖', '😞', '😟', '😤', '😢', '😭', '😦', '😧', '😨', '😩', '🤯', '😬', '😰', '😱', '🥵', '🥶', '😳', '🤪', '😵', '😡', '😠', '🤬', '👍', '👎', '👊', '✊', '🤛', '🤜', '👏', '🙌', '👐', '🤲', '🤝', '🙏', '✌️', '🤟', '🤘', '👌', '👈', '👉', '👆', '👇', '☝️', '✋', '🤚', '🖐️', '🖖', '👋', '🤙', '💪', '🦾', '🖕', '✍️'];
+
+        function toggleEmojiPicker() {
+            const modal = document.getElementById('emojiPicker');
+            if (modal.classList.contains('show')) {
+                closeModal('emojiPicker');
+                return;
+            }
+            const container = modal.querySelector('.modal-body');
+            container.innerHTML = '';
+            EMOJIS.forEach(emoji => {
+                const span = document.createElement('span');
+                span.textContent = emoji;
+                span.style.cssText = 'font-size: 28px; cursor: pointer; padding: 4px; border-radius: 4px; transition: background 0.2s;';
+                span.onmouseenter = function() { this.style.background = 'var(--bg-hover)'; };
+                span.onmouseleave = function() { this.style.background = 'transparent'; };
+                span.onclick = function() {
+                    const input = document.getElementById('messageInput');
+                    input.value += this.textContent;
+                    input.focus();
+                    closeModal('emojiPicker');
+                };
+                container.appendChild(span);
+            });
+            modal.classList.add('show');
+        }
+
+        // ============================================
+        // MODALS
         // ============================================
         function openCreateServerModal() {
             document.getElementById('createServerModal').classList.add('show');
@@ -1221,17 +2741,41 @@
             document.getElementById(modalId).classList.remove('show');
         }
 
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('show');
+                }
+            });
+        });
+
         // ============================================
-        // ИНИЦИАЛИЗАЦИЯ
+        // INIT
         // ============================================
         auth.onAuthStateChanged(user => {
             if (user) {
                 currentUser = user;
                 loadUserData();
+                // Listen for typing
+                setTimeout(listenTyping, 500);
             } else {
                 document.getElementById('authScreen').style.display = 'flex';
+                document.getElementById('mainApp').style.display = 'none';
             }
         });
+
+        // Auto-resize textarea
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('input-field')) {
+                e.target.style.height = 'auto';
+                e.target.style.height = Math.min(e.target.scrollHeight, 100) + 'px';
+            }
+        });
+
+        console.log('🚀 Discord Clone улучшенная версия загружена!');
+        console.log('👑 Админ:', ADMIN_EMAILS);
+        console.log('🛡️ Модераторы:', MODERATOR_EMAILS);
     </script>
 </body>
 </html>
