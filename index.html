@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Discord Clone - Финальная версия</title>
+    <title>Discord Clone - Полная версия</title>
     
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -455,14 +455,15 @@
         // КОНФИГУРАЦИЯ FIREBASE
         // ============================================
         const firebaseConfig = {
-  apiKey: "AIzaSyAVuIcjAmFG_gTv1ibYQtY580iROMDkHOk",
-  authDomain: "mymessenger-30951.firebaseapp.com",
-  databaseURL: "https://mymessenger-30951-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "mymessenger-30951",
-  storageBucket: "mymessenger-30951.firebasestorage.app",
-  messagingSenderId: "90772200967",
-  appId: "1:90772200967:web:ac62d7120effe4c40054a2"
-};
+            apiKey: "AIzaSyAVuIcjAmFG_gTv1ibYQtY580iROMDkHOk",
+            authDomain: "mymessenger-30951.firebaseapp.com",
+            databaseURL: "https://mymessenger-30951-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "mymessenger-30951",
+            storageBucket: "mymessenger-30951.firebasestorage.app",
+            messagingSenderId: "90772200967",
+            appId: "1:90772200967:web:ac62d7120effe4c40054a2"
+        };
+
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.database();
@@ -749,6 +750,7 @@
             } else {
                 document.getElementById('currentServerName').textContent = 'Личные сообщения';
                 document.getElementById('channelList').innerHTML = '<div class="category">Информация</div><div class="channel active"><span class="channel-icon">#</span> общий</div>';
+                document.getElementById('messageContainer').innerHTML = '<div style="text-align: center; color: var(--text-secondary); margin-top: 50px;">Выберите сервер, чтобы начать общение</div>';
             }
         }
 
